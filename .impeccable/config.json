@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-11T15:28:05.313Z",
+        "reason": "False positive in this entry file: the J mark is white on green, and primary-button labels are explicitly white; no #1c2921 text is rendered on #2f7050."
+      }
+    ]
+  }
+}

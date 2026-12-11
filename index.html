@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion="quiet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Jami brings chama members together to manage group money, records, and decisions. Your future, your money, your community.">
+  <meta name="theme-color" content="#f7f8f4">
+  <title>Jami — Your future, your money, your community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main class="landing-shell" id="landing-shell" hidden></main>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Jami home">
+        <span class="brand-mark" aria-hidden="true">J</span>
+        <span><strong>Jami</strong><small>Your future, your money,<br>your community.</small></span>
+      </a>
+      <div class="group-switcher">
+        <span class="group-avatar">U</span>
+        <span class="group-label"><strong>Umoja Circle</strong><small>10 members · KES</small></span>
+        <span class="chevron" aria-hidden="true">⌄</span>
+      </div>
+      <p class="nav-label">Workspace</p>
+      <nav class="primary-nav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
+        <button class="nav-item" data-view="merry"><span class="nav-icon">↻</span>Merry-go-round</button>
+        <button class="nav-item" data-view="loans"><span class="nav-icon">↗</span>Loans</button>
+        <button class="nav-item" data-view="meetings"><span class="nav-icon">▤</span>Meetings</button>
+        <button class="nav-item" data-view="votes"><span class="nav-icon">◉</span>Votes <span class="nav-count" id="vote-count">1</span></button>
+      </nav>
+      <p class="nav-label nav-label-lower">Group</p>
+      <nav class="primary-nav">
+        <button class="nav-item" data-view="members"><span class="nav-icon">♧</span>Members</button>
+        <button class="nav-item" data-view="rules"><span class="nav-icon">☷</span>Group rules</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="preview-note"><span class="preview-dot"></span><span><strong>Preview workspace</strong><small>Saved on this device only</small></span></div>
+        <button class="profile-button" type="button"><span class="profile-avatar">C</span><span class="profile-name"><strong>Chairperson</strong><small>Officer account</small></span><span class="more-dots">···</span></button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><span>Umoja Circle</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="topbar-actions">
+          <span class="today-label" id="today-label"></span>
+          <button class="icon-button" id="notifications" aria-label="Notifications"><span>♧</span><i></i></button>
+          <button class="top-avatar" aria-label="Account menu">C</button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div class="page-content" id="page-content"></div>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <div class="modal-layer" id="modal-layer" hidden></div>
+  <main class="join-shell" id="join-shell" hidden></main>
+  <script src="js/app.js"></script>
+</body>
+</html>
