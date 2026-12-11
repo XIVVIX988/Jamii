@@ -1,10 +1,10 @@
-# Jami technical architecture
+# jamii technical architecture
 
 Status: proposed architecture and initial database migration. No hosted project has been created or configured.
 
 ## Scope
 
-Jami starts with Kenyan chamas using a phone-friendly website, English, and KES. The first product scope is group access, contributions, merry-go-round cycles and payouts, loans, meetings, rules, and group votes. Payments stay outside Jami.
+jamii starts with Kenyan chamas using a phone-friendly website, English, and KES. The first product scope is group access, contributions, merry-go-round cycles and payouts, loans, meetings, rules, and group votes. Payments stay outside jamii.
 
 ## Architecture decision
 
@@ -21,7 +21,7 @@ flowchart LR
   M -->|publishable key + user session| D[Supabase Data API]
   D --> R[PostgreSQL RLS and RPCs]
   S[Configured SMS provider] -->|OTP delivery| M
-  R --> DB[(Jami group records)]
+  R --> DB[(jamii group records)]
 ~~~
 
 The publishable key identifies the client; it does not grant data access. Authenticated requests are scoped by RLS. Secret keys are reserved for trusted server-side operations and are not part of this browser application.

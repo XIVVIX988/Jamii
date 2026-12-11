@@ -1,12 +1,12 @@
-# Jami web preview
+# jamii web preview
 
-A phone-friendly web interface preview for Jami: “Your future, your money, your community.”
+A phone-friendly web interface preview for jamii: “Growing Together.”
 
 ## Open
 
 Open index.html in a modern browser. The preview works without a build step.
 
-The root contains index.html. Styles, scripts, and supplied brand assets belong in css, js, and assets. The supplied Jami logo is `assets/jamii-logo.png`.
+The root contains index.html. Styles, scripts, and supplied brand assets belong in css, js, and assets. The supplied jamii logo is `assets/jamii-logo.png`.
 
 ## Included flows
 
@@ -18,6 +18,11 @@ The root contains index.html. Styles, scripts, and supplied brand assets belong 
 - Group-link join requests with website-terms and group-rules acknowledgements
 - Chairperson approval for pending join requests
 - Public landing page with sign-in choices for member and officer preview views
+- Group settings for contribution visibility, voting thresholds, and loan approval mode
+
+## Run the service checks
+
+With Node.js installed, run `node --test js/services/local-api.test.js` to check local record rules and state transitions.
 
 ## Preview limits
 

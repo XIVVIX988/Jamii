@@ -5,7 +5,7 @@
 
 ## Context
 
-Jami needs phone OTP, group-scoped records, relational financial activity, and authorization that remains enforced when clients change. The current website is a static preview with browser-local data. No deployment account, SMS provider, or credentials were supplied.
+jamii needs phone OTP, group-scoped records, relational financial activity, and authorization that remains enforced when clients change. The current website is a static preview with browser-local data. No deployment account, SMS provider, or credentials were supplied.
 
 ## Alternatives
 

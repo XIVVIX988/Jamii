@@ -1,9 +1,9 @@
-# Jami data model
+# jamii data model
 
 ## Ownership and identifiers
 
 - Supabase Auth owns verified user identities and phone numbers.
-- Jami owns profiles, group membership, group rules, and all chama records.
+- jamii owns profiles, group membership, group rules, and all chama records.
 - Group-owned records use UUID IDs and a group_id foreign key.
 - Money uses bounded PostgreSQL numeric(14,2) KES amounts. Floating point is not used.
 - Timestamps use timestamptz; application input is normalized to UTC.
@@ -46,7 +46,7 @@ erDiagram
 4. A join request requires a verified account, active invite, active website-terms version, and current group-rule version. Approval is chairperson-only and is atomic with membership creation.
 5. Financial writes are append-only. Corrections and repayments are separate records; clients cannot rewrite or delete posted history.
 6. Contribution and payout detail visibility follows the group's contribution visibility setting. Loan details are visible to the borrower and configured officer roles; group members receive aggregate totals.
-7. Loan requests are private to the borrower and designated officers. An approved loan record references the accepted request, principal, agreed total due, and repayment date. Jami records the group's agreed total; it does not assume one interest-calculation method.
+7. Loan requests are private to the borrower and designated officers. An approved loan record references the accepted request, principal, agreed total due, and repayment date. jamii records the group's agreed total; it does not assume one interest-calculation method.
 8. Meeting records include attendance, minutes, decisions, and assigned actions. Group rules are versioned and immutable.
 9. Each vote snapshots its eligible active memberships at creation and allows one participation per eligible member. Anonymous ballots have no voter foreign key; participation is kept separately. Results become visible only after closure.
 10. Every protected table has RLS enabled. Helper functions are kept in a non-exposed schema, use a pinned empty search_path, and have explicit execute grants.

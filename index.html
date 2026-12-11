@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
-  <meta name="description" content="Jami brings chama members together to manage group money, records, and decisions. Your future, your money, your community.">
+  <meta name="description" content="jamii brings chama members together to manage group money, records, and decisions. Growing together.">
   <meta name="theme-color" content="#f7f8f4">
-  <title>Jami — Your future, your money, your community</title>
+  <title>jamii — Growing Together</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,14 +18,14 @@
   <main class="landing-shell" id="landing-shell" hidden></main>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-      <a class="brand" href="#" aria-label="Jami home">
+      <a class="brand" href="#home" aria-label="jamii home">
         <span class="brand-mark" aria-hidden="true">J</span>
-        <span><strong>Jami</strong><small>Your future, your money,<br>your community.</small></span>
+        <span><strong>jamii</strong><small>Growing Together</small></span>
       </a>
       <div class="group-switcher">
         <span class="group-avatar">U</span>
         <span class="group-label"><strong>Umoja Circle</strong><small>10 members · KES</small></span>
-        <span class="chevron" aria-hidden="true">⌄</span>
+        <span class="group-preview-tag">Preview group</span>
       </div>
       <p class="nav-label">Workspace</p>
       <nav class="primary-nav">
@@ -39,10 +39,11 @@
       <nav class="primary-nav">
         <button class="nav-item" data-view="members"><span class="nav-icon">♧</span>Members</button>
         <button class="nav-item" data-view="rules"><span class="nav-icon">☷</span>Group rules</button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="preview-note"><span class="preview-dot"></span><span><strong>Preview workspace</strong><small>Saved on this device only</small></span></div>
-        <button class="profile-button" type="button"><span class="profile-avatar">C</span><span class="profile-name"><strong>Chairperson</strong><small>Officer account</small></span><span class="more-dots">···</span></button>
+        <button class="profile-button" type="button" data-action="account-menu" aria-label="Open preview account menu"><span class="profile-avatar">C</span><span class="profile-name"><strong>Chairperson</strong><small>Officer preview</small></span><span class="more-dots">···</span></button>
       </div>
     </aside>
 
@@ -52,7 +53,7 @@
         <div class="breadcrumbs"><span>Umoja Circle</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
         <div class="topbar-actions">
           <span class="today-label" id="today-label"></span>
-          <button class="icon-button" id="notifications" aria-label="Notifications"><span>♧</span><i></i></button>
+          <button class="icon-button" id="notifications" data-action="notifications" aria-label="Show pending group requests"><span>♧</span><i></i></button>
           <button class="top-avatar" aria-label="Account menu">C</button>
         </div>
       </header>
@@ -64,6 +65,8 @@
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   <div class="modal-layer" id="modal-layer" hidden></div>
   <main class="join-shell" id="join-shell" hidden></main>
+  <script src="js/services/mock-data.js"></script>
+  <script src="js/services/local-api.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
