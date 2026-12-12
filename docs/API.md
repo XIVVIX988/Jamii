@@ -89,5 +89,5 @@ No payment provider is implemented. If the group later wants collections, add a 
 - Use JSON and ISO 8601 timestamps; use decimal strings for KES amounts on the wire.
 - Include an idempotency key on financial writes and a request/correlation ID in error responses.
 - Return `401` for absent/invalid sessions, `403` for denied roles, `404` for unavailable group-scoped resources, `409` for stale versions or duplicate state transitions, and `422` for validation errors.
-- Return no sensitive loan fields to members outside the borrower and designated officer roles.
+- Return no sensitive loan fields to members outside the borrower and designated official roles.
 - Enforce tenant isolation, membership status, role, vote eligibility, and lifecycle transitions server-side even when the interface already filters controls.

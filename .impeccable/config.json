@@ -11,6 +11,34 @@
         ],
         "createdAt": "2026-12-11T15:28:05.313Z",
         "reason": "False positive in this entry file: the J mark is white on green, and primary-button labels are explicitly white; no #1c2921 text is rendered on #2f7050."
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-11T23:13:37.117Z",
+        "reason": "User requested a skeleton loading state; the horizontal shimmer is transient and scoped to the initial loading overlay, which is removed after render."
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "photo-credits.html"
+        ],
+        "createdAt": "2026-12-11T23:13:37.226Z",
+        "reason": "Agent verified this page is static; the detector attributes the shared CSS skeleton shimmer to it even though the loading overlay is absent."
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "index.html",
+          "photo-credits.html"
+        ],
+        "createdAt": "2026-12-11T23:36:53.554Z",
+        "reason": "User confirmed the OTP success glow as functional verification feedback; this exception is scoped to the two HTML pages that load the shared stylesheet."
       }
     ]
   }

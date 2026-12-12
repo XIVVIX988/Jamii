@@ -45,8 +45,8 @@ erDiagram
 3. A public invite lookup returns only the group name and current rule text. Invite tokens are random and stored as hashes.
 4. A join request requires a verified account, active invite, active website-terms version, and current group-rule version. Approval is chairperson-only and is atomic with membership creation.
 5. Financial writes are append-only. Corrections and repayments are separate records; clients cannot rewrite or delete posted history.
-6. Contribution and payout detail visibility follows the group's contribution visibility setting. Loan details are visible to the borrower and configured officer roles; group members receive aggregate totals.
-7. Loan requests are private to the borrower and designated officers. An approved loan record references the accepted request, principal, agreed total due, and repayment date. jamii records the group's agreed total; it does not assume one interest-calculation method.
+6. Contribution and payout detail visibility follows the group's contribution visibility setting. Loan details are visible to the borrower and configured official roles; group members receive aggregate totals.
+7. Loan requests are private to the borrower and designated officials. An approved loan record references the accepted request, principal, agreed total due, and repayment date. jamii records the group's agreed total; it does not assume one interest-calculation method.
 8. Meeting records include attendance, minutes, decisions, and assigned actions. Group rules are versioned and immutable.
 9. Each vote snapshots its eligible active memberships at creation and allows one participation per eligible member. Anonymous ballots have no voter foreign key; participation is kept separately. Results become visible only after closure.
 10. Every protected table has RLS enabled. Helper functions are kept in a non-exposed schema, use a pinned empty search_path, and have explicit execute grants.
@@ -56,7 +56,7 @@ erDiagram
 - Workspace: active memberships by user_id, then group records by group_id and descending created_at.
 - Join management: pending requests by group_id, status, and requested_at.
 - Contributions and payouts: group timeline by group_id and paid_at descending; member history by membership_id and paid_at descending.
-- Loans: borrower/officer detail by group_id, borrower_membership_id, and created_at descending; repayments by loan_id and paid_at descending.
+- Loans: borrower/official detail by group_id, borrower_membership_id, and created_at descending; repayments by loan_id and paid_at descending.
 - Meetings: group schedule by group_id and starts_at descending; attendance by meeting_id and membership_id.
 - Votes: open votes by group_id, status, and closes_at; eligibility and participation each unique by vote_id and membership_id.
 

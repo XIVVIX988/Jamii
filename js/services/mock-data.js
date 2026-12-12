@@ -43,6 +43,6 @@
       { category: "Loans", title: "Loan terms", text: "Loan limits, interest or fees, repayment schedules, and approvals follow the terms recorded for each loan." },
       { category: "Membership", title: "Missed contributions", text: "The group reviews missed contributions at a meeting and records any agreed action." }
     ],
-    settings: { contributionVisibility: "Members and officers", language: "English", currency: "KES", loanApproval: "Officer decision", quorum: 50, approvalThreshold: 50 }
+    settings: { contributionVisibility: "Members and group officials", language: "English", currency: "KES", loanApproval: "Official decision", quorum: 50, approvalThreshold: 50 }
   };
 }());

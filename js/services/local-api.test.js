@@ -33,11 +33,11 @@ function state() {
     { id: 3, name: "C", role: "Member", status: "Active" }
   ];
   return {
-    groups: [{ id: 1, name: "Test Circle", currency: "KES", language: "English" }], selectedGroupId: 1,
-    members, contributions: [], contributionCorrections: [], pending: [], loanApplications: [],
+    groups: [{ id: 1, name: "Test Circle", currency: "KES", language: "English", invitations: [{ id: 1, token: "test-invite-token", useCount: 0, maxUses: 3, status: "Active" }], previewMemberships: [] }], selectedGroupId: 1,
+    members, contributions: [], contributionCorrections: [], pending: [], membershipHistory: [], loanApplications: [],
     loans: [], payouts: [], meetings: [], votes: [], rules: [],
     merryCycle: { id: 1, positions: [1, 2, 3], contributionAmount: 100, startsOn: "2026-01-01" },
-    settings: { currency: "KES", contributionVisibility: "Members and officers", loanApproval: "Officer decision", quorum: 50, approvalThreshold: 50 }
+    settings: { currency: "KES", contributionVisibility: "Members and officials", loanApproval: "Official decision", quorum: 50, approvalThreshold: 50 }
   };
 }
 
@@ -94,11 +94,47 @@ test("votes enforce eligibility, one ballot, anonymity, quorum and deadline", ()
 test("join requests require acceptance of both term sets before they are saved", () => {
   const api = makeApi();
   const data = state();
-  const request = { name: "New member", phone: "+254700000000", requested: "Today", websiteTermsAccepted: true, groupRulesAccepted: false };
+  const request = { name: "New member", phone: "+254700000000", requested: "Today", token: "test-invite-token", groupId: 1, websiteTermsAccepted: true, groupRulesAccepted: false };
   assert.equal(api.submitJoinRequest(data, request).ok, false);
   assert.equal(data.pending.length, 0);
   request.groupRulesAccepted = true;
   assert.equal(api.submitJoinRequest(data, request).ok, true);
   assert.equal(api.approveJoinRequest(data, data.pending[0].id).ok, true);
   assert.equal(data.members.at(-1).name, "New member");
+});
+
+test("creating and switching groups keeps each group's records separate", () => {
+  const api = makeApi();
+  const data = state();
+  data.contributions.push({ id: 1, memberId: 2, member: "B", purpose: "Monthly", amount: 100, date: "2026-01-01", status: "Confirmed" });
+  const created = api.createGroup(data, {
+    name: "Mwangaza Welfare", description: "A neighbourhood support group", category: "Welfare and support",
+    country: "Kenya", currency: "KES", adminName: "Amina Example", adminPhone: "+254700000111",
+    contributionAmount: "0", requirements: "Attend the monthly meeting", rules: "Membership: Attendance | Attend monthly meetings"
+  });
+  assert.equal(created.ok, true);
+  assert.equal(data.selectedGroupId, created.group.id);
+  assert.equal(created.group.category, "Welfare and support");
+  assert.equal(data.members[0].role, "Chairperson");
+  assert.equal(data.contributions.length, 0);
+  assert.equal(api.recordContribution(data, { memberId: 1, purpose: "Emergency fund", amount: "50", date: "2026-01-02", status: "Confirmed" }).ok, true);
+  assert.equal(api.selectGroup(data, 1).ok, true);
+  assert.equal(data.contributions.length, 1);
+  assert.equal(data.contributions[0].member, "B");
+  assert.equal(api.selectGroup(data, created.group.id).ok, true);
+  assert.equal(data.contributions.length, 1);
+  assert.equal(data.contributions[0].purpose, "Emergency fund");
+});
+
+test("invitation limits allow one join request and block later requests", () => {
+  const api = makeApi();
+  const data = state();
+  const token = "9f3a73d0ac324ad58cfbe3a8e9b691ef";
+  const created = api.createInvitation(data, { token, maxUses: "1", expiresAt: "" });
+  assert.equal(created.ok, true);
+  const request = { name: "New member", phone: "+254700000222", requested: "Today", token, groupId: 1, websiteTermsAccepted: true, groupRulesAccepted: true };
+  assert.equal(api.submitJoinRequest(data, request).ok, true);
+  assert.equal(created.invitation.useCount, 1);
+  assert.equal(api.submitJoinRequest(data, { ...request, phone: "+254700000333" }).ok, false);
+  assert.equal(data.pending.length, 1);
 });

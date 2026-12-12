@@ -36,7 +36,7 @@ The publishable key identifies the client; it does not grant data access. Authen
 | Chairperson | Confirm or reject join requests; manage group setup and group decisions. |
 | Treasurer | Record contributions, payouts, and loan activity; view individual loan details. |
 | Secretary | Record meetings, attendance, minutes, and assigned actions. |
-| Designated loan officer | Read individual loan details if the group has granted the role. |
+| Designated loan official | Read individual loan details if the group has granted the role. |
 
 Financial events are append-only. A member disputes a contribution through a separate correction request; the original entry remains in the history. Leaving a group disables access while preserving group history. Physical account deletion and financial-record retention require a documented policy before launch.
 
@@ -53,11 +53,11 @@ Financial events are append-only. A member disputes a contribution through a sep
 
 ### Record group activity
 
-An authenticated officer writes a financial event within one group. The database checks membership, officer role, and group ID. The event is immutable; a separate correction or repayment record captures later changes. Summary views return totals without revealing private loan rows.
+An authenticated official writes a financial event within one group. The database checks membership, official role, and group ID. The event is immutable; a separate correction or repayment record captures later changes. Summary views return totals without revealing private loan rows.
 
 ### Vote
 
-An authorized officer creates a vote and snapshots its eligible active memberships. A member can cast one ballot for one option. Anonymous ballots omit the voter ID; eligibility and participation are stored separately. Results are returned only after the vote closes. A passing rule-change vote creates a new immutable rules version.
+An authorized official creates a vote and snapshots its eligible active memberships. A member can cast one ballot for one option. Anonymous ballots omit the voter ID; eligibility and participation are stored separately. Results are returned only after the vote closes. A passing rule-change vote creates a new immutable rules version.
 
 ## Failure and recovery
 

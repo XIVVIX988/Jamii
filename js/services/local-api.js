@@ -3,13 +3,65 @@
   const clone = value => JSON.parse(JSON.stringify(value));
   const cents = amount => Math.round(Number(amount) * 100);
   const idFor = rows => Math.max(0, ...rows.map(row => Number(row.id) || 0)) + 1;
+  const makeGroupSerial = groups => {
+    const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    let code;
+    do {
+      const bytes = new Uint8Array(8);
+      if (!window.crypto?.getRandomValues) throw new Error("Secure random generation is unavailable.");
+      window.crypto.getRandomValues(bytes);
+      const body = Array.from(bytes, byte => alphabet[byte % alphabet.length]).join("");
+      code = "JAM-" + body.slice(0, 4) + "-" + body.slice(4);
+    } while (groups.some(group => group.serial === code));
+    return code;
+  };
+  const workspaceKeys = ["members", "contributions", "contributionCorrections", "pending", "membershipHistory", "loanApplications", "loans", "payouts", "meetings", "votes", "rules", "settings", "merryCycle"];
+  const emptyWorkspace = () => ({ members: [], contributions: [], contributionCorrections: [], pending: [], membershipHistory: [], loanApplications: [], loans: [], payouts: [], meetings: [], votes: [], rules: [], settings: { contributionVisibility: "Members and group officials", language: "English", currency: "KES", loanApproval: "Official decision", quorum: 50, approvalThreshold: 50 }, merryCycle: { id: 1, name: "First cycle", contributionAmount: 0, startsOn: new Date().toISOString().slice(0, 10), positions: [], nextPosition: 0 } });
+  const captureWorkspace = data => Object.fromEntries(workspaceKeys.map(key => [key, clone(data[key])]));
+  const findGroup = (data, groupId) => data.groups.find(group => String(group.id) === String(groupId));
+  function workspaceFor(data, group) { return String(group.id) === String(data.selectedGroupId) ? data : group.workspace; }
+  function saveCurrentWorkspace(data) {
+    const group = findGroup(data, data.selectedGroupId);
+    if (!group) return;
+    group.workspace = captureWorkspace(data);
+    group.name = group.name || "Untitled group";
+    group.currency = data.settings.currency || group.currency || "KES";
+    group.settings = { country: data.settings.country || group.country || "Kenya", currency: group.currency };
+  }
 
   function normalize(data) {
     data.version = 2;
+    data.members = data.members || [];
+    data.contributions = data.contributions || [];
     data.loanApplications = data.loanApplications || [];
     data.contributionCorrections = data.contributionCorrections || [];
+    data.pending = data.pending || [];
+    data.loans = data.loans || [];
+    data.payouts = data.payouts || [];
+    data.meetings = data.meetings || [];
+    data.votes = data.votes || [];
+    data.rules = data.rules || [];
+    data.settings = data.settings || {};
+    data.membershipHistory = data.membershipHistory || [];
+    data.merryCycle = data.merryCycle || { id: 1, name: "Current cycle", contributionAmount: 5000, startsOn: new Date().toISOString().slice(0, 10), positions: data.members.map(member => member.id), nextPosition: 0 };
     data.groups = data.groups || [{ id: 1, name: "Umoja Circle", currency: "KES", language: "English" }];
     data.selectedGroupId = data.selectedGroupId || data.groups[0].id;
+    data.groups.forEach(group => {
+      group.serial = group.serial || makeGroupSerial(data.groups.filter(item => item !== group));
+      group.invitations = group.invitations || [];
+      group.membershipHistory = group.membershipHistory || [];
+      group.previewMemberships = group.previewMemberships || [];
+      if (!group.workspace) group.workspace = String(group.id) === String(data.selectedGroupId) ? captureWorkspace(data) : emptyWorkspace();
+      group.country = group.country || group.settings?.country || "Kenya";
+      group.currency = group.currency || group.settings?.currency || group.workspace.settings?.currency || "KES";
+      group.settings = { ...(group.settings || {}), country: group.country, currency: group.currency };
+    });
+    if (!findGroup(data, data.selectedGroupId)) data.selectedGroupId = data.groups[0].id;
+    Object.assign(data, clone(findGroup(data, data.selectedGroupId).workspace));
+    data.membershipHistory = data.membershipHistory || [];
+    if (!findGroup(data, data.selectedGroupId).previewMemberships.length && data.members.some(member => member.id === 4)) {
+      findGroup(data, data.selectedGroupId).previewMemberships.push({ name: data.members.find(member => member.id === 4).name, memberId: 4, role: "Member", status: "Active", source: "Existing preview group" });
+    }
     data.merryCycle = data.merryCycle || { id: 1, name: "Current cycle", contributionAmount: 5000, startsOn: new Date().toISOString().slice(0, 10), positions: data.members.map(member => member.id), nextPosition: 0 };
     data.contributions.forEach(item => { item.memberId = item.memberId || (data.members.find(member => member.name === item.member) || {}).id; });
     data.contributions.forEach(item => { item.cycleId = item.cycleId || data.merryCycle.id; });
@@ -50,19 +102,96 @@
     data.meetings.forEach(meeting => {
       if (Array.isArray(meeting.attendees)) meeting.attendees = meeting.attendees.map(attendee => typeof attendee === "number" ? attendee : (data.members.find(member => member.name === attendee) || {}).id).filter(Boolean);
     });
+    saveCurrentWorkspace(data);
     return data;
   }
   function load(seed) {
     try {
       const saved = localStorage.getItem(storageKey) || localStorage.getItem("jami-workspace-preview-v1");
-      return saved ? normalize(JSON.parse(saved)) : clone(seed);
+      return normalize(saved ? JSON.parse(saved) : clone(seed));
     } catch (_) {
       return clone(seed);
     }
   }
   function save(data) {
-    try { localStorage.setItem(storageKey, JSON.stringify(data)); return { ok: true }; }
+    try { saveCurrentWorkspace(data); localStorage.setItem(storageKey, JSON.stringify(data)); return { ok: true }; }
     catch (_) { return { ok: false, error: "This browser could not save the preview. Check local storage and try again." }; }
+  }
+  function selectGroup(data, groupId) {
+    const target = findGroup(data, groupId);
+    if (!target || !target.workspace) return { ok: false, error: "That group is not available in this browser preview." };
+    saveCurrentWorkspace(data);
+    data.selectedGroupId = target.id;
+    Object.assign(data, clone(target.workspace));
+    return { ok: true };
+  }
+  function createGroup(data, values) {
+    const name = String(values.name || "").trim();
+    const description = String(values.description || "").trim();
+    const adminName = String(values.adminName || "").trim();
+    const adminPhone = String(values.adminPhone || "").trim();
+    const contributionAmount = Number(values.contributionAmount);
+    const allowedCategories = ["Merry-go-round", "Savings and lending", "Investment", "Welfare and support", "Community association", "Cooperative", "Business group", "Project group", "Interest-based group", "Other", "Savings group", "Investment group"];
+    const selectedCategories = values.categories ?? values.category;
+    const categories = Array.from(new Set((Array.isArray(selectedCategories) ? selectedCategories : [selectedCategories]).map(value => String(value || "").trim()).filter(Boolean)));
+    const currencyByCountry = { Kenya: "KES", Uganda: "UGX", Tanzania: "TZS", Rwanda: "RWF" };
+    if (name.length < 2 || name.length > 80 || !description || !categories.length || categories.some(category => !allowedCategories.includes(category)) || !currencyByCountry[values.country] || currencyByCountry[values.country] !== values.currency || adminName.length < 2 || !adminPhone || !Number.isFinite(contributionAmount) || contributionAmount < 0 || !String(values.rules || "").trim() || !String(values.requirements || "").trim() || (values.logoData && (!/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(values.logoData) || values.logoData.length > 350000))) return { ok: false, error: "Choose at least one group purpose and complete the group details, rules, requirements, administrator, and contribution amount. Group images must be a supported image under 250 KB." };
+    const rules = String(values.rules).split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+      const split = line.indexOf(":");
+      return { category: split > 0 ? line.slice(0, split).trim() : "Membership", title: split > 0 ? line.slice(split + 1).split("|")[0].trim() : line, text: split > 0 && line.includes("|") ? line.slice(line.indexOf("|") + 1).trim() : "" };
+    });
+    const id = idFor(data.groups);
+    const member = { id: 1, name: adminName, phone: adminPhone, role: "Chairperson", status: "Active" };
+    const workspace = emptyWorkspace();
+    workspace.members = [member];
+    workspace.rules = rules;
+    workspace.settings = { ...workspace.settings, country: values.country, currency: values.currency, language: "English", groupDescription: description, category: categories.join(" · "), categories: categories.slice(), requirements: String(values.requirements).trim(), logoData: values.logoData || "", loanApproval: "Official decision" };
+    workspace.merryCycle = { id: 1, name: "First cycle", contributionAmount, startsOn: new Date().toISOString().slice(0, 10), positions: [member.id], nextPosition: 0 };
+    const group = { id, serial: makeGroupSerial(data.groups), name, description, category: categories.join(" · "), categories, country: values.country, currency: values.currency, logoData: values.logoData || "", language: "English", ownerName: adminName, ownerPhone: adminPhone, ownerMemberId: member.id, invitations: [], membershipHistory: [], previewMemberships: [{ name: adminName, phone: adminPhone, memberId: member.id, role: "Chairperson", status: "Active", source: "Created this group" }], workspace };
+    data.groups.push(group);
+    const switched = selectGroup(data, id);
+    return switched.ok ? { ok: true, group } : switched;
+  }
+  function invitationStatus(invitation) {
+    if (invitation.revokedAt || invitation.status === "Revoked") return "Revoked";
+    if (invitation.expiresAt && invitation.expiresAt < new Date().toISOString().slice(0, 10)) return "Expired";
+    if (Number(invitation.useCount || 0) >= Number(invitation.maxUses || 0)) return "Exhausted";
+    return "Active";
+  }
+  function createInvitation(data, values) {
+    const group = findGroup(data, data.selectedGroupId);
+    const token = String(values.token || "");
+    const maxUses = Number(values.maxUses);
+    const defaultExpiry = new Date(); defaultExpiry.setDate(defaultExpiry.getDate() + 7);
+    const expiresAt = String(values.expiresAt || defaultExpiry.toISOString().slice(0, 10));
+    const validDate = !expiresAt || (!Number.isNaN(new Date(expiresAt + "T23:59:59").getTime()) && expiresAt >= new Date().toISOString().slice(0, 10));
+    if (!group || !/^[A-Za-z0-9_-]{32,128}$/.test(token) || data.groups.some(item => item.invitations.some(invite => invite.token === token)) || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 1000 || !validDate) return { ok: false, error: "Generate a unique invitation token and choose valid use and expiry limits." };
+    const invitation = { id: idFor(group.invitations), token, createdAt: new Date().toISOString(), expiresAt, maxUses, useCount: 0, status: "Active", activity: [{ type: "Created", at: new Date().toISOString() }] };
+    group.invitations.unshift(invitation);
+    return { ok: true, invitation };
+  }
+  function findInvitation(data, token) {
+    for (const group of data.groups) {
+      const invitation = (group.invitations || []).find(item => item.token === token);
+      if (invitation) return { group, invitation };
+    }
+    return null;
+  }
+  function recordInvitationCopy(data, invitationId) {
+    const group = findGroup(data, data.selectedGroupId);
+    const invitation = group?.invitations.find(item => item.id === Number(invitationId));
+    if (!invitation || invitationStatus(invitation) !== "Active") return { ok: false, error: "This invitation is no longer active." };
+    invitation.activity.unshift({ type: "Copied", at: new Date().toISOString() });
+    return { ok: true };
+  }
+  function revokeInvitation(data, invitationId) {
+    const group = findGroup(data, data.selectedGroupId);
+    const invitation = group?.invitations.find(item => item.id === Number(invitationId));
+    if (!invitation || invitationStatus(invitation) !== "Active") return { ok: false, error: "Only active invitations can be revoked." };
+    invitation.status = "Revoked";
+    invitation.revokedAt = new Date().toISOString();
+    invitation.activity.unshift({ type: "Revoked", at: invitation.revokedAt });
+    return { ok: true };
   }
   function loanBalance(loan) {
     const repaid = loan.repayments.reduce((sum, repayment) => sum + cents(repayment.amount), 0);
@@ -100,27 +229,71 @@
     return { ok: true };
   }
   function submitJoinRequest(data, request) {
-    if (!request.name || !request.phone || !request.websiteTermsAccepted || !request.groupRulesAccepted) return { ok: false, error: "Accept both sets of terms and enter your name and phone number." };
-    if (data.pending.some(item => item.phone === request.phone)) return { ok: false, error: "A request from this phone is already pending in this browser preview." };
-    data.pending.push({ id: idFor(data.pending), name: request.name.trim(), phone: request.phone.trim(), requested: request.requested, acceptedTerms: true });
+    const match = findInvitation(data, request.token || "");
+    if (!match || match.group.id !== Number(request.groupId || match.group.id) || invitationStatus(match.invitation) !== "Active") return { ok: false, error: "This invitation is invalid, expired, exhausted, or revoked." };
+    const { group, invitation } = match;
+    const workspace = workspaceFor(data, group);
+    const name = String(request.name || "").trim();
+    const phone = String(request.phone || "").trim();
+    if (!request.accountVerified || !request.accountId || !name || !phone || !request.websiteTermsAccepted || !request.groupRulesAccepted) return { ok: false, error: "Sign in with a verified account, accept both sets of terms, and complete your profile." };
+    if (workspace.members.some(item => item.status === "Active" && item.phone && item.phone === phone)) return { ok: false, error: "This phone number is already an active member of the group." };
+    if (workspace.pending.some(item => item.phone === phone)) return { ok: false, error: "A request from this phone is already pending for the group." };
+    const requestExpires = new Date(); requestExpires.setDate(requestExpires.getDate() + 30);
+    const pending = { id: idFor(workspace.pending), name, phone, accountId: String(request.accountId), requested: request.requested, expiresAt: requestExpires.toISOString().slice(0, 10), acceptedTerms: true, acceptedRules: true, invitationId: invitation.id, invitationToken: invitation.token, invitationSource: "Invitation link", groupId: group.id, status: "Pending" };
+    workspace.pending.push(pending);
+    group.previewMemberships = group.previewMemberships || [];
+    group.previewMemberships = group.previewMemberships.filter(item => item.phone !== phone);
+    group.previewMemberships.push({ name, phone, role: "Member", status: "Pending", source: "Invitation link" });
+    invitation.useCount += 1;
+    invitation.activity = invitation.activity || [];
+    invitation.activity.unshift({ type: "Request submitted", at: new Date().toISOString() });
     return { ok: true };
   }
   function approveJoinRequest(data, requestId) {
-    const request = data.pending.find(item => item.id === Number(requestId) && item.acceptedTerms);
+    const request = data.pending.find(item => item.id === Number(requestId) && item.acceptedTerms && item.acceptedRules);
     if (!request) return { ok: false, error: "This request is no longer pending or did not accept the required terms." };
-    data.members.push({ id: idFor(data.members), name: request.name, role: "Member", status: "Active" });
+    data.membershipHistory = data.membershipHistory || [];
+    const member = { id: idFor(data.members), name: request.name, phone: request.phone, role: "Member", status: "Active" };
+    data.members.push(member);
     data.pending = data.pending.filter(item => item.id !== request.id);
+    data.membershipHistory.unshift({ ...request, status: "Approved", resolvedAt: new Date().toISOString() });
+    const group = findGroup(data, data.selectedGroupId);
+    group.previewMemberships = group.previewMemberships || [];
+    group.membershipHistory = group.membershipHistory || [];
+    const membership = group.previewMemberships.find(item => item.phone === request.phone);
+    if (membership) Object.assign(membership, { memberId: member.id, role: "Member", status: "Active" });
+    group.membershipHistory.unshift({ name: request.name, phone: request.phone, source: request.invitationSource, status: "Approved", at: new Date().toISOString() });
+    return { ok: true };
+  }
+  function rejectJoinRequest(data, requestId) {
+    const request = data.pending.find(item => item.id === Number(requestId));
+    if (!request) return { ok: false, error: "This request is no longer pending." };
+    data.membershipHistory = data.membershipHistory || [];
+    data.pending = data.pending.filter(item => item.id !== request.id);
+    data.membershipHistory.unshift({ ...request, status: "Rejected", resolvedAt: new Date().toISOString() });
+    const group = findGroup(data, data.selectedGroupId);
+    group.previewMemberships = group.previewMemberships || [];
+    group.membershipHistory = group.membershipHistory || [];
+    const membership = group.previewMemberships.find(item => item.phone === request.phone);
+    if (membership) membership.status = "Rejected";
+    group.membershipHistory.unshift({ name: request.name, phone: request.phone, source: request.invitationSource, status: "Rejected", at: new Date().toISOString() });
     return { ok: true };
   }
   function updateGroupSettings(data, values) {
     const group = data.groups.find(item => item.id === data.selectedGroupId);
-    if (!group || !values.groupName || values.groupName.trim().length < 2 || values.currency !== "KES") return { ok: false, error: "Enter a group name and keep the configured currency as KES." };
+    const currencyByCountry = { Kenya: "KES", Uganda: "UGX", Tanzania: "TZS", Rwanda: "RWF" };
+    if (!group || !values.groupName || values.groupName.trim().length < 2 || currencyByCountry[values.country || group.country] !== (values.currency || group.currency)) return { ok: false, error: "Enter a group name and choose the currency used in the selected country." };
     group.name = values.groupName.trim();
-    data.settings.currency = values.currency;
+    group.country = values.country || group.country;
+    group.currency = values.currency || group.currency;
+    group.settings = { ...(group.settings || {}), country: group.country, currency: group.currency };
+    data.settings.country = group.country;
+    data.settings.currency = group.currency;
     data.settings.contributionVisibility = values.contributionVisibility;
     data.settings.loanApproval = values.loanApproval;
     data.settings.quorum = Number(values.quorum);
     data.settings.approvalThreshold = Number(values.approvalThreshold);
+    data.settings.secretaryCanCreateInvites = values.secretaryCanCreateInvites === true;
     return { ok: true };
   }
   function markPayoutPaid(data, payoutId) {
@@ -227,5 +400,5 @@
     }
     return { ok: true };
   }
-  window.JamiiAPI = { load, save, loanBalance, recordContribution, requestContributionCorrection, resolveContributionCorrection, recordMeeting, createVote, submitJoinRequest, approveJoinRequest, updateGroupSettings, markPayoutPaid, requestLoan, decideLoanApplication, recordRepayment, recordPayout, castVote, closeVote };
+  window.JamiiAPI = { load, save, selectGroup, createGroup, createInvitation, findInvitation, invitationStatus, recordInvitationCopy, revokeInvitation, loanBalance, recordContribution, requestContributionCorrection, resolveContributionCorrection, recordMeeting, createVote, submitJoinRequest, approveJoinRequest, rejectJoinRequest, updateGroupSettings, markPayoutPaid, requestLoan, decideLoanApplication, recordRepayment, recordPayout, castVote, closeVote };
 }());

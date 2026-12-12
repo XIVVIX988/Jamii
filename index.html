@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
-  <meta name="description" content="jamii brings chama members together to manage group money, records, and decisions. Growing together.">
-  <meta name="theme-color" content="#f7f8f4">
+  <meta name="description" content="Jamii helps savings and community groups track contributions, loans, merry-go-rounds, meetings, and decisions.">
+  <meta name="theme-color" content="#F5F6F1">
   <title>jamii — Growing Together</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,46 +16,49 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="app-loading" id="app-loading" role="status" aria-label="Loading Jamii"><div class="loading-nav" aria-hidden="true"><span class="skeleton-block loading-logo"></span><span class="skeleton-block loading-nav-link"></span><span class="skeleton-block loading-nav-link"></span><span class="skeleton-block loading-nav-button"></span></div><div class="loading-hero" aria-hidden="true"><div class="loading-copy"><span class="skeleton-block loading-kicker"></span><span class="skeleton-block loading-title"></span><span class="skeleton-block loading-title loading-title-short"></span><span class="skeleton-block loading-line"></span><span class="skeleton-block loading-line loading-line-short"></span><div><span class="skeleton-block loading-cta"></span><span class="skeleton-block loading-cta loading-cta-secondary"></span></div></div><span class="skeleton-block loading-photo"></span></div><div class="loading-cards" aria-hidden="true"><span class="skeleton-block"></span><span class="skeleton-block"></span><span class="skeleton-block"></span></div></div>
   <main class="landing-shell" id="landing-shell" hidden></main>
-  <div class="app-shell">
+  <div class="app-shell" hidden>
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-      <a class="brand" href="#home" aria-label="jamii home">
-        <span class="brand-mark" aria-hidden="true">J</span>
-        <span><strong>jamii</strong><small>Growing Together</small></span>
+      <a class="brand" href="#home" aria-label="Jamii home">
+        <img class="brand-logo" src="assets/jamii-lockup.png" alt="Jamii — Growing Together">
       </a>
-      <div class="group-switcher">
-        <span class="group-avatar">U</span>
-        <span class="group-label"><strong>Umoja Circle</strong><small>10 members · KES</small></span>
-        <span class="group-preview-tag">Preview group</span>
+      <button class="group-switcher" type="button" data-action="open-groups" aria-label="View My Groups" title="View My Groups">
+        <span class="group-avatar" id="group-avatar">J</span>
+        <span class="group-label"><strong id="group-name">My Groups</strong><small id="group-meta">Switch or create a group</small></span>
+        <span class="group-preview-tag" aria-hidden="true">⌄</span>
+      </button>
+      <div id="official-navigation">
+        <p class="nav-label">Workspace</p>
+        <nav class="primary-nav">
+          <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
+          <button class="nav-item" data-view="merry"><span class="nav-icon">↻</span>Merry-go-round</button>
+          <button class="nav-item" data-view="loans"><span class="nav-icon">↗</span>Loans</button>
+          <button class="nav-item" data-view="meetings"><span class="nav-icon">▤</span>Meetings</button>
+          <button class="nav-item" data-view="votes"><span class="nav-icon">◉</span>Votes <span class="nav-count" id="vote-count">1</span></button>
+        </nav>
+        <p class="nav-label nav-label-lower">Group</p>
+        <nav class="primary-nav">
+          <button class="nav-item" data-view="members"><span class="nav-icon">♧</span>Members</button>
+          <button class="nav-item" data-view="rules"><span class="nav-icon">☷</span>Group rules</button>
+          <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+        </nav>
       </div>
-      <p class="nav-label">Workspace</p>
-      <nav class="primary-nav">
-        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
-        <button class="nav-item" data-view="merry"><span class="nav-icon">↻</span>Merry-go-round</button>
-        <button class="nav-item" data-view="loans"><span class="nav-icon">↗</span>Loans</button>
-        <button class="nav-item" data-view="meetings"><span class="nav-icon">▤</span>Meetings</button>
-        <button class="nav-item" data-view="votes"><span class="nav-icon">◉</span>Votes <span class="nav-count" id="vote-count">1</span></button>
-      </nav>
-      <p class="nav-label nav-label-lower">Group</p>
-      <nav class="primary-nav">
-        <button class="nav-item" data-view="members"><span class="nav-icon">♧</span>Members</button>
-        <button class="nav-item" data-view="rules"><span class="nav-icon">☷</span>Group rules</button>
-        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
-      </nav>
+      <div id="member-navigation" hidden></div>
       <div class="sidebar-bottom">
         <div class="preview-note"><span class="preview-dot"></span><span><strong>Preview workspace</strong><small>Saved on this device only</small></span></div>
-        <button class="profile-button" type="button" data-action="account-menu" aria-label="Open preview account menu"><span class="profile-avatar">C</span><span class="profile-name"><strong>Chairperson</strong><small>Officer preview</small></span><span class="more-dots">···</span></button>
+        <button class="profile-button" type="button" data-action="account-menu" aria-label="Open preview account menu"><span class="profile-avatar">C</span><span class="profile-name"><strong>Chairperson</strong><small>Group official preview</small></span><span class="more-dots">···</span></button>
       </div>
     </aside>
 
     <div class="main-column">
       <header class="topbar">
         <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-expanded="false">☰</button>
-        <div class="breadcrumbs"><span>Umoja Circle</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="breadcrumbs"><span id="group-breadcrumb">Group</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
         <div class="topbar-actions">
           <span class="today-label" id="today-label"></span>
           <button class="icon-button" id="notifications" data-action="notifications" aria-label="Show pending group requests"><span>♧</span><i></i></button>
-          <button class="top-avatar" aria-label="Account menu">C</button>
+          <button class="top-avatar" type="button" data-action="account-menu" aria-label="Account menu">C</button>
         </div>
       </header>
       <main id="main" tabindex="-1">
@@ -65,6 +69,7 @@
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
   <div class="modal-layer" id="modal-layer" hidden></div>
   <main class="join-shell" id="join-shell" hidden></main>
+  <main class="groups-shell" id="groups-shell" hidden></main>
   <script src="js/services/mock-data.js"></script>
   <script src="js/services/local-api.js"></script>
   <script src="js/app.js"></script>

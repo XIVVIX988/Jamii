@@ -1,26 +1,38 @@
-# jamii frontend audit and correction record
+# jamii frontend audit and redesign record
 
 Updated 11 December 2026.
 
 ## Changes made
 
-- Added a public jamii landing page with clear sign-in and group-join entry points, the supplied logo, and the approved tagline.
-- Added distinct member and officer preview sign-in choices. The member page shows personal contribution and loan information, group updates, meetings, votes, rules, and loan requests. Officer views expose group administration and recordkeeping.
-- Corrected app identity labels to jamii and added English/KES group settings, visibility controls, configurable vote thresholds, and loan approval mode.
-- Routed preview records and actions through `window.JamiiAPI`, keeping sample data separate from UI rendering. Added focused service tests for contribution duplicates, loan schedules and repayments, payout rotation, voting rules, and join acknowledgements.
-- Updated the root README with preview limits and the service test command.
+- Reworked the public landing page around the requested headline, clear product explanation, the supplied jamii logo and tagline, and locally stored community photography with attribution.
+- Added direct landing-page navigation to features, group types, how it works, and My Groups, with visible Create a group and Sign in actions. Mobile navigation preserves an in-page link and both account actions.
+- Centered the landing navigation between the brand and account actions; the hero photo now fills its section without a frame and fades into a forest-green gradient behind off-white copy.
+- Added the logo’s sampled orange `#E49F1C` as a restrained brand accent alongside forest green, off-white, and charcoal text.
+- Refined sign-in, group switching and creation, invitations, join requests, and workspace screens under one responsive visual system.
+- Kept the vanilla HTML/CSS/JavaScript architecture and existing local API behavior. Reduced repeated dashboard summaries and made the sidebar scroll on short screens so every workspace section remains reachable.
+- Retained explicit local-preview language for phone sign-in, group data, invitations, and official controls. No unsupported account balance or payment status is presented as real.
+- Added a favicon and a cropped logo lockup derived from the supplied logo. Added photo attribution and usage notes in `docs/PHOTOGRAPHY.md` and `photo-credits.html`.
+- Added group-category coverage for welfare, community associations, cooperatives, businesses, projects, and interest groups.
+- Group creation now lets groups choose multiple activities using accessible, described checkbox cards. “Chama” is explained as a common umbrella term rather than offered as a competing activity; older single-type records continue to display.
+- Hardened local invitation and join-request handling for groups without legacy invitation arrays. Added service coverage for creating and switching groups and enforcing invitation-use limits.
 
-## Verification
+## Verification completed
 
-- `node --check` passes for `js/app.js`, `js/services/local-api.js`, and `js/services/mock-data.js`.
-- `node --test js/services/local-api.test.js` passes all five service tests.
-- Opened the local page in a browser and checked the landing page, role selection, member view, and officer dashboard. The narrow browser viewport rendered the responsive dashboard layout.
+- `node --check js/app.js` — passed.
+- `node --check js/services/local-api.js` — passed.
+- `node --check js/services/mock-data.js` — passed.
+- `node --test js/services/local-api.test.js` — 7 passed, 0 failed.
+- Earlier in-app browser review covered the landing, sign-in, join, group list/create screens, workspace views (overview, merry-go-round, loans, meetings, votes, members, rules, settings), and invitation dialog. It caught and led to a fix for short-height sidebar reachability.
+
+## Validation still outstanding
+
+- This continuation could not access the browser automation connector; the available native-window binding resolved to Codex instead of Edge. The requested exact 1440, 1280, 768, 390, and 320 CSS-pixel viewport matrix was not rerun.
+- The requested fresh screenshots and a browser-driven end-to-end run of group creation, switching, invite, applicant request, and chairperson approval were not produced in this continuation. The local API suite covers group isolation and invitation-use enforcement, but does not replace that browser flow check.
+- No browser console or favicon rendering check was made in this continuation. Earlier page review did observe the supplied lockup and favicon links, but the complete requested QA checklist is not certified here.
 
 ## Current limits
 
-- Sign-in is a role selector for fictional sample accounts. It does not authenticate a person or enforce permissions on a server.
-- All changes are saved in browser local storage on one device. A chairperson cannot receive or approve a join request from another person's browser yet.
-- The app currently has one preview group. Group switching, shared multi-group records, phone verification, and production access control need a backend.
-- No mobile application, payment rail, money transfer, SMS provider, production database connection, or deployment was added. Contribution, payout, and repayment entries only record activity that occurred outside jamii.
-- Website terms are still placeholder group text and need approved legal copy before real onboarding.
-- The hosted GitHub Pages preview could not be opened in the browsing environment during this pass, so the audit and browser check cover the local workspace build.
+- Phone sign-in is presentation only. There is no OTP provider, authentication, or server-side role enforcement.
+- Group records and actions are saved in browser local storage on one device. Other members and officials cannot see those changes from another device.
+- Invitation links and role checks are local preview behavior, not production security. They are editable by someone with browser developer tools, and copied links only resolve in the browser profile that created them.
+- No production database connection, native mobile app build, payment rail, money transfer, or deployment is included. The website terms still need approved text before real onboarding.
